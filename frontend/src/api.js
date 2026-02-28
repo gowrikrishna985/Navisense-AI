@@ -5,8 +5,9 @@ export async function fetchDashboardStats() {
   return res.json();
 }
 
-export async function fetchRiders() {
-  const res = await fetch(`${API_BASE}/riders`);
+export async function fetchRiders(city = null) {
+  const url = city ? `${API_BASE}/riders?city=${city}` : `${API_BASE}/riders`;
+  const res = await fetch(url);
   return res.json();
 }
 
@@ -65,5 +66,89 @@ export async function markNotificationsRead(id) {
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ id }),
   });
+  return res.json();
+}
+
+// ── City APIs ──
+
+export async function fetchCities() {
+  const res = await fetch(`${API_BASE}/cities`);
+  return res.json();
+}
+
+export async function selectCity(city) {
+  const res = await fetch(`${API_BASE}/cities/select`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ city }),
+  });
+  return res.json();
+}
+
+// ── Admin APIs ──
+
+export async function fetchAdminOverview() {
+  const res = await fetch(`${API_BASE}/admin/overview`);
+  return res.json();
+}
+
+export async function fetchAdminDrivers() {
+  const res = await fetch(`${API_BASE}/admin/drivers`);
+  return res.json();
+}
+
+export async function addDriver(payload) {
+  const res = await fetch(`${API_BASE}/admin/drivers`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(payload),
+  });
+  return res.json();
+}
+
+export async function updateDriver(id, payload) {
+  const res = await fetch(`${API_BASE}/admin/drivers/${id}`, {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(payload),
+  });
+  return res.json();
+}
+
+export async function deleteDriver(id) {
+  const res = await fetch(`${API_BASE}/admin/drivers/${id}`, { method: 'DELETE' });
+  return res.json();
+}
+
+export async function fetchAdminCustomers() {
+  const res = await fetch(`${API_BASE}/admin/customers`);
+  return res.json();
+}
+
+export async function addCustomer(payload) {
+  const res = await fetch(`${API_BASE}/admin/customers`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(payload),
+  });
+  return res.json();
+}
+
+export async function updateCustomer(id, payload) {
+  const res = await fetch(`${API_BASE}/admin/customers/${id}`, {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(payload),
+  });
+  return res.json();
+}
+
+export async function deleteCustomer(id) {
+  const res = await fetch(`${API_BASE}/admin/customers/${id}`, { method: 'DELETE' });
+  return res.json();
+}
+
+export async function fetchAdminDeliveries() {
+  const res = await fetch(`${API_BASE}/admin/deliveries`);
   return res.json();
 }

@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import { 
-  Navigation, LayoutDashboard, Route, BarChart3, Info, Menu, X, Zap
+  Navigation, LayoutDashboard, Route, BarChart3, Info, Menu, X, Zap, ShieldCheck
 } from 'lucide-react'
 import { NotificationBell, NotificationPanel } from './Notifications'
 import { useNotifications } from '../context/NotificationContext'
@@ -11,6 +11,7 @@ const navLinks = [
   { path: '/dashboard', label: 'Dashboard', icon: LayoutDashboard },
   { path: '/optimize', label: 'Route Optimizer', icon: Route },
   { path: '/analytics', label: 'Analytics', icon: BarChart3 },
+  { path: '/admin', label: 'Admin', icon: ShieldCheck },
   { path: '/about', label: 'About', icon: Info },
 ]
 

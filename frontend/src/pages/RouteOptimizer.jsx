@@ -1,11 +1,11 @@
 import { useState, useEffect, useRef } from 'react'
 import { GlowCard, SectionHeader, StatusBadge, LoadingSpinner } from '../components/UI'
-import { optimizeRoute } from '../api'
+import { optimizeRoute, fetchCities, selectCity } from '../api'
 import { MapContainer, TileLayer, Polyline, Marker, Popup, useMap } from 'react-leaflet'
 import L from 'leaflet'
 import {
   Route, Zap, Package, Clock, Fuel, Leaf, MapPin, Play, RotateCcw,
-  ChevronRight, Truck, Target, Navigation, ArrowRight
+  ChevronRight, Truck, Target, Navigation, ArrowRight, Globe
 } from 'lucide-react'
 
 // Custom marker icons
@@ -96,13 +96,39 @@ export default function RouteOptimizer() {
   const [loading, setLoading] = useState(false)
   const [optimizing, setOptimizing] = useState(false)
   const [animationStep, setAnimationStep] = useState(-1)
+  const [cities, setCities] = useState([])
+  const [selectedCity, setSelectedCity] = useState('bangalore')
+  const [mapCenter, setMapCenter] = useState([12.9716, 77.5946])
+  const [mapZoom, setMapZoom] = useState(12)
+
+  useEffect(() => {
+    fetchCities().then(data => {
+      setCities(data.cities || [])
+      setSelectedCity(data.activeCity || 'bangalore')
+    }).catch(console.error)
+  }, [])
+
+  async function handleCityChange(cityId) {
+    setSelectedCity(cityId)
+    setRouteData(null)
+    setAnimationStep(-1)
+    const result = await selectCity(cityId)
+    if (result.center) {
+      setMapCenter([result.center.lat, result.center.lng])
+      setMapZoom(result.zoom || 12)
+    }
+  }
 
   async function handleOptimize() {
     setOptimizing(true)
     setAnimationStep(-1)
     try {
-      const data = await optimizeRoute()
+      const data = await optimizeRoute({ city: selectedCity })
       setRouteData(data)
+      if (data.center) {
+        setMapCenter([data.center.lat, data.center.lng])
+        setMapZoom(data.zoom || 12)
+      }
       // Animate waypoints appearing one by one
       for (let i = 0; i < data.optimizedRoute.length; i++) {
         await new Promise(r => setTimeout(r, 300))
@@ -129,6 +155,30 @@ export default function RouteOptimizer() {
       <div className="grid lg:grid-cols-3 gap-6">
         {/* ── CONTROLS & RESULTS ── */}
         <div className="space-y-6">
+          {/* City Selector */}
+          <GlowCard glowColor="purple">
+            <div className="flex items-center gap-2 mb-3">
+              <Globe className="w-4 h-4 text-purple-400" />
+              <h3 className="text-sm font-bold text-white">Select City</h3>
+            </div>
+            <div className="grid grid-cols-2 gap-2">
+              {cities.map(c => (
+                <button
+                  key={c.id}
+                  onClick={() => handleCityChange(c.id)}
+                  className={`px-3 py-2.5 rounded-lg text-xs font-medium transition-all text-left ${
+                    selectedCity === c.id
+                      ? 'bg-neon-green/10 text-neon-green border border-neon-green/30'
+                      : 'bg-white/[0.03] text-white/50 border border-white/5 hover:bg-white/[0.06] hover:text-white/70'
+                  }`}
+                >
+                  <div className="font-semibold">{c.name}</div>
+                  <div className="text-[10px] opacity-60">{c.state}</div>
+                </button>
+              ))}
+            </div>
+          </GlowCard>
+
           {/* Optimize Button */}
           <GlowCard glowColor="green">
             <h3 className="text-lg font-bold text-white mb-4">Optimize Routes</h3>
@@ -209,8 +259,9 @@ export default function RouteOptimizer() {
           <GlowCard glowColor="blue" className="!p-0 overflow-hidden">
             <div className="h-[500px] rounded-2xl overflow-hidden">
               <MapContainer
-                center={[12.9716, 77.5946]}
-                zoom={12}
+                center={mapCenter}
+                zoom={mapZoom}
+                key={`${mapCenter[0]}-${mapCenter[1]}`}
                 style={{ height: '100%', width: '100%' }}
                 zoomControl={false}
               >
