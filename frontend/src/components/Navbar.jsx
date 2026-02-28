@@ -18,8 +18,14 @@ const navLinks = [
 export default function Navbar() {
   const [isOpen, setIsOpen] = useState(false)
   const [notifOpen, setNotifOpen] = useState(false)
+  const [darkMode, setDarkMode] = useState(true)
   const location = useLocation()
   const { loadNotifications } = useNotifications()
+
+  useEffect(() => {
+    document.body.classList.toggle('dark', darkMode)
+    document.body.classList.toggle('light', !darkMode)
+  }, [darkMode])
 
   // Poll notifications every 5s
   useEffect(() => {

@@ -1,3 +1,14 @@
+/* Dark theme */
+.dark body {
+  background: #080d1a;
+  color: #e2e8f0;
+}
+
+/* Light theme */
+.light body {
+  background: #f8fafc;
+  color: #22223b;
+}
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
